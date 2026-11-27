@@ -19,6 +19,21 @@ function injuryClass(severity) {
   return '伤情未知';
 }
 
+export const regionNames={'San Francisco':'旧金山湾区','Los Angeles':'洛杉矶',Phoenix:'凤凰城',Austin:'奥斯汀',Atlanta:'亚特兰大',Dallas:'达拉斯',Houston:'休斯敦',Orlando:'奥兰多',Tampa:'坦帕',Miami:'迈阿密',Nashville:'纳什维尔','San Antonio':'圣安东尼奥','未归类':'未归类'};
+
+const stateNames = {
+  California:'加利福尼亚州', Arizona:'亚利桑那州', Texas:'得克萨斯州', TX:'得克萨斯州',
+  Georgia:'佐治亚州', Florida:'佛罗里达州', FL:'佛罗里达州', Tennessee:'田纳西州'
+};
+
+// Waymo lists counties. The companies' mileage groupings can cover a larger area.
+const countyNames = {
+  'San Francisco':'旧金山市县','San Mateo':'圣马特奥县','Santa Clara':'圣克拉拉县',
+  'Los Angeles':'洛杉矶县', Maricopa:'马里科帕县', Travis:'特拉维斯县', Dallas:'达拉斯县',
+  Harris:'哈里斯县', Bexar:'贝克萨尔县', Fulton:'富尔顿县', DeKalb:'迪卡尔布县',
+  'Miami-Dade':'迈阿密-戴德县', Orange:'奥兰治县', Davidson:'戴维森县'
+};
+
 const countyRegions = {
   California: {'San Francisco':'San Francisco','San Mateo':'San Francisco','Santa Clara':'San Francisco','Los Angeles':'Los Angeles'},
   Arizona: {Maricopa:'Phoenix'},
@@ -43,7 +58,9 @@ export function summarize(operator, period, roster, index) {
     if (row.d < period.start || row.d > period.end) continue;
     const record = index[row.id];
     const status = matchStatus(row, record, operator);
-    const result = {...row, status, record, region:operatingRegion(operator,row)};
+    const place = (operator === 'waymo' ? countyNames : regionNames)[row.loc] || row.loc;
+    const result = {...row, status, record, region:operatingRegion(operator,row),
+      place, stateName:stateNames[row.st] || row.st};
     rows.push(result);
     if (status === '无公开编号') { noID++; continue; }
     ids.add(row.id);

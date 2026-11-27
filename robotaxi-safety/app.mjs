@@ -1,6 +1,6 @@
 import {reportSeries,distancePerCrash,teslaEventSummary} from './report-rates.mjs';
 import {waymoTimeline} from './waymo-timeline.mjs';
-import {summarize} from './metrics.mjs';
+import {summarize,regionNames} from './metrics.mjs';
 import {agencyURL,readCSV,merge,toCSV,indexOf} from './merge.mjs';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +27,6 @@ let teslaWeeks,teslaSeries,teslaMetric='distance';
 let report,original,map,cohorts,index,baseIndex,release,summaries;
 let historyScope='all',historyMetric=0,dataState=null,lastImport=null,activeDB=null;
 const getBrand=()=>brands[brand];
-const regionNames={'San Francisco':'旧金山湾区','Los Angeles':'洛杉矶',Phoenix:'凤凰城',Austin:'奥斯汀',Atlanta:'亚特兰大',Dallas:'达拉斯',Houston:'休斯敦',Orlando:'奥兰多',Tampa:'坦帕',Miami:'迈阿密',Nashville:'纳什维尔','San Antonio':'圣安东尼奥','未归类':'未归类'};
 const labelPositions={
  'San Francisco':[-15,154],'Los Angeles':[6,237],Phoenix:[132,299],
  Dallas:[307,274],Austin:[253,325],'San Antonio':[244,382],Houston:[393,382],
@@ -260,7 +259,7 @@ function teslaDrivingConditions(){
    +rows.map(([label,km,percentage,share])=>'<li><div class="mileage-row"><strong>'+label+'</strong><span>'+km+'</span><b>'+percentage+'</b></div>'
      +'<div class="mileage-track" aria-hidden="true"><i style="width:'+share+'%"></i></div></li>').join('')+'</ul></section>';
  return '<section id="report-tesla-miles" class="panel tesla-conditions"><div class="panel-head"><div><h2>行驶条件</h2><p>'
-   +period.period+' · 总运营里程 '+number(total,1)+' 万公里，约 95% 在德州</p></div></div><div class="mileage-columns">'
+   +period.period+' · 总运营里程 '+number(total,1)+' 万公里，约 95% 在得克萨斯州</p></div></div><div class="mileage-columns">'
    +breakdown('按行驶条件',byCondition)+breakdown('按运营城市',byCity)+'</div>'
    +'<p class="caption">占比按总运营里程计算。同一段行程可同时属于多种条件，雨天里程为下限。</p></section>';
 }
@@ -343,10 +342,10 @@ function drawAudit(){
    if(auditRegion!=='全部'&&r.region!==auditRegion)return false;
    if(auditOutcome==='已纳入' && r.status!=='已纳入')return false;
    if(auditOutcome!=='全部'&&auditOutcome!=='已纳入'&&r.outcome!==auditOutcome)return false;
-   return [r.id,r.d,r.loc,r.status,r.outcome,r.record?.severity].join(' ').toLowerCase().includes(query);
+   return [r.id,r.d,r.loc,r.place,r.stateName,regionNames[r.region],r.status,r.outcome,r.record?.severity].join(' ').toLowerCase().includes(query);
  }).sort((a,b)=>b.d.localeCompare(a.d)||a.id.localeCompare(b.id));
  const pages=Math.max(1,Math.ceil(filtered.length/12));auditPage=Math.min(auditPage,pages-1);
- const values=filtered.slice(auditPage*12,auditPage*12+12).map(r=>[r.d,r.id,r.loc,r.record?.version||'—',r.status,r.record?.severity||'—',r.outcome]);
+ const values=filtered.slice(auditPage*12,auditPage*12+12).map(r=>[r.d,r.id,r.place,r.record?.version||'—',r.status,r.record?.severity||'—',r.outcome]);
  $('#audit-table').innerHTML=table(['事故日期','Report ID','地点','版本','匹配状态','NHTSA 上报伤情','事件归类'],values)+'<div class="page-controls"><button class="soft" id="prev" '+(auditPage===0?'disabled':'')+'>上一页</button><span>'+number(filtered.length)+' 条清单记录 · '+(auditPage+1)+' / '+pages+' 页</span><button class="soft" id="next" '+(auditPage===pages-1?'disabled':'')+'>下一页</button></div>';
 }
 function openAudit(region='全部', outcome='全部'){
