@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#112d39"><title>Robotaxi 安全看板 · Waymo 与 Tesla</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23142e36'/%3E%3Cpath d='M9 33 21 12h6L15 33zm12 0 9-16 4 7-5 9z' fill='%236ee8c6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+<a class="identity" href="#overview" aria-label="安全看板首页"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#14353d"/><path d="M9 33 21 12h6L15 33zm12 0 9-16 4 7-5 9z" fill="#73e9c5"/></svg><span>Robotaxi<span class="bar">/</span><strong>安全看板</strong></span></a>
+<nav aria-label="页面导航"><a href="#overview">运营概览</a><a href="#kpis">事故指标</a><a href="#details">原报告</a></nav>
+<button id="open-data" class="source-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>数据与更新</button>
+</div></header>
+<main>
+<section id="overview">
+<div class="page-heading"><div><h1 id="heading">Robotaxi 安全看板</h1><p id="subheading"></p></div>
+<nav class="brand-switch" aria-label="看板页面"><a data-view="waymo" href="./?company=waymo"><span class="brand-letter w" aria-hidden="true">W</span>Waymo</a><a data-view="tesla" href="./?company=tesla"><span class="brand-letter t" aria-hidden="true">T</span>Tesla</a><a data-view="compare" href="./?company=compare">公司对比</a></nav></div>
+<div id="hero" class="hero" data-company-section></div>
+<div id="history-block" data-company-section></div>
+<div id="kpis" data-company-section></div>
+<div data-company-section class="sample-note"><button class="link-btn" data-action="audit">核对事故明细</button></div>
+</section>
+<section id="analysis" aria-label="事故与里程指标">
+<div id="first-pair"></div>
+<div id="details"></div>
+</section>
+</main>
+<footer><span>Robotaxi 安全看板</span><span id="footer-source"></span></footer>
+<dialog id="data-dialog"><div class="dialog-head"><div><h2>数据与更新</h2><p>官网统计期与 NHTSA 事故底表</p></div><button class="close" aria-label="关闭" data-close>×</button></div><div id="data-body"></div></dialog>
+<dialog id="detail-dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close" aria-label="关闭" data-close>×</button></div><div id="dialog-content"></div></dialog>
+<noscript>请启用 JavaScript 查看交互看板。</noscript>
+</body></html>
