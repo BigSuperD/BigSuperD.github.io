@@ -1,11 +1,12 @@
 import {reportSeries,distancePerCrash,teslaEventSummary} from './report-rates.mjs';
 import {waymoTimeline} from './waymo-timeline.mjs';
-import {summarize,regionNames} from './metrics.mjs';
+import {summarize,regionNames} from './metrics.mjs?v=20261127-zh';
 import {agencyURL,readCSV,merge,toCSV,indexOf} from './merge.mjs';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = (n,d=0) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const fetchJSON = async f => { const res=await fetch('./data/'+f); if(!res.ok) throw Error(f);return res.json(); };
+const labelVersion = '?v=20261127-zh';
+const fetchJSON = async f => { const res=await fetch('./data/'+f+(f==='original-report.json'||f==='report.json'?labelVersion:'')); if(!res.ok) throw Error(f);return res.json(); };
 const urls={waymo:'https://waymo.com/safety/impact/',tesla:'https://www.tesla.com/robotaxi/safety',nhtsa:'https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting#data'};
 const brands={
  waymo:{name:'Waymo',miles:271329000,label:'全无人累计里程',big:'271.3',unit:'百万英里',equiv:'约 4.37 亿公里',period:'2020.09 — 2026.06',start:'2020-09-01',end:'2026-06-30',cityUnit:'百万公里',cities:[['Phoenix','凤凰城',148.3,34.0],['San Francisco','旧金山湾区',132.6,30.4],['Los Angeles','洛杉矶',108.0,24.7],['Austin','奥斯汀',33.9,7.8],['Atlanta','亚特兰大',13.9,3.2]]},
@@ -120,7 +121,7 @@ function comparisonChart(){
  }).join('');
  return '<article class="panel rate-comparison" id="report-chart"><div class="panel-head"><div><h2>原报告事故率对比</h2><p>原报告表 0 · 平均每发生一起事故所行驶的公里数</p></div></div><div class="report-periods">'+periods+'</div><div class="facet-grid">'+groups+'</div><p class="caption">同一指标内使用相同刻度。有责和有责有伤两项由原报告按《交通事故责任认定详细图解》估算。Tesla 首次接触与含二次碰撞两种口径的区别只涉及有伤指标。</p></article>';
 }
-const publishedTimeline='./data/waymo-timeline-20261127.svg';
+const publishedTimeline='./data/waymo-timeline-20261127.svg'+labelVersion;
 let timelineURL=publishedTimeline,rasterPromise;
 
 function timelineFigure(expanded=false){
@@ -132,7 +133,7 @@ function timelineFigure(expanded=false){
 }
 
 async function updateLocalTimeline(snapshot){
- if(!rasterPromise)rasterPromise=fetch('./data/waymo-timeline.png').then(async r=>{
+ if(!rasterPromise)rasterPromise=fetch('./data/waymo-timeline.png'+labelVersion).then(async r=>{
    if(!r.ok)throw Error('时间线底图载入失败');
    const blob=await r.blob();
    return new Promise((resolve,reject)=>{
@@ -269,7 +270,7 @@ function sourceSection(key, blocksOnly=false){
  const blocks=section.blocks.map(b=>{
    if(b.kind==='figure'){
      if(key==='waymo-timeline')return timelineFigure();
-     const src='data/'+b.src;
+     const src='data/'+b.src+labelVersion;
      return '<figure class="original-figure"><a href="'+src+'" target="_blank" rel="noopener" aria-label="'+esc(b.title+'，打开原图')+'"><img loading="lazy" decoding="async" src="'+src+'" width="'+b.width+'" height="'+b.height+'" alt="'+esc(b.title)+'"></a><figcaption>'+esc(b.title)+'</figcaption></figure>';
    }
    if(b.kind==='table'){
