@@ -112,3 +112,29 @@ dialog{border:1px solid var(--line);padding:22px;border-radius:14px;width:min(79
 .kpi-change{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:10px 0 3px;font-size:14px;color:var(--muted)}
 .kpi-change strong{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
 .kpi-period-note{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+.tesla-rate-report{margin-top:18px}
+.tesla-rate-report .table-wrap{border:1px solid var(--line);border-radius:10px}
+.tesla-rate-report th,.tesla-rate-report td{white-space:normal;line-height:1.45}
+.tesla-rate-report tbody tr:nth-child(-n+2) td:last-child{font-size:18px;font-weight:700;color:#963c1b}
+.tesla-rate-report tbody tr:nth-child(n+3){color:var(--muted)}
+.tesla-rate-report .caption,.tesla-conditions .caption{margin:12px 0 0}
+.mileage-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,46px)}
+.mileage-breakdown{min-width:0}
+.mileage-breakdown+.mileage-breakdown{border-left:1px solid var(--line);padding-left:clamp(20px,3vw,46px)}
+.mileage-breakdown h3{margin:0 0 10px;font-size:17px}
+.mileage-breakdown ul{list-style:none;padding:0;margin:0}
+.mileage-breakdown li{padding:8px 0}
+.mileage-row{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;align-items:baseline;gap:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.mileage-row strong{font-weight:600}
+.mileage-row span,.mileage-row b{text-align:right}
+.mileage-row b{font-weight:650;color:#873a20}
+.mileage-track{height:5px;background:#f0eae6;border-radius:5px;margin-top:6px;overflow:hidden}
+.mileage-track i{display:block;height:100%;background:#d5784c;border-radius:inherit}
+.mileage-breakdown+.mileage-breakdown .mileage-track i{background:#ad6145}
+@media(max-width:700px){
+ .mileage-columns{grid-template-columns:1fr;gap:18px}
+ .mileage-breakdown+.mileage-breakdown{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+ .mileage-row{grid-template-columns:minmax(0,1fr) auto 70px;gap:6px;font-size:14px}
+ .tesla-rate-report th,.tesla-rate-report td{padding:9px 6px}
+}

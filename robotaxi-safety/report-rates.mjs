@@ -26,10 +26,15 @@ export function distancePerCrash(value) {
 
 // Tesla's October event roster has one row per SGO-reportable event.
 // The report narrative identifies a hospital visit in the secondary collision.
-export function teslaReportDistances(period,roster) {
+export function teslaEventSummary(period,roster) {
   const events=roster.filter(event=>event.d>=period.start&&event.d<=period.end);
   const km=period.miles*1.609344;
   const injuries=events.filter(event=>event.id==='13781-17203').length;
-  const perEvent=count=>count?Math.round(km/count):0;
-  return [perEvent(events.length),perEvent(injuries),null,null];
+  const counts=[events.length,injuries,null,null];
+  const distances=counts.map(count=>count===null?null:count?Math.round(km/count):0);
+  return {km,counts,distances};
+}
+
+export function teslaReportDistances(period,roster) {
+  return teslaEventSummary(period,roster).distances;
 }

@@ -1,4 +1,4 @@
-import {reportSeries,distancePerCrash,teslaReportDistances} from './report-rates.mjs';
+import {reportSeries,distancePerCrash,teslaEventSummary} from './report-rates.mjs';
 import {waymoTimeline} from './waymo-timeline.mjs';
 import {summarize} from './metrics.mjs';
 import {agencyURL,readCSV,merge,toCSV,indexOf} from './merge.mjs';
@@ -69,34 +69,38 @@ function mapControls(){
  const caption=mapMode==='miles'?'<span class="mileage-legend">单位 · '+getBrand().cityUnit+'</span>':'<span class="count-legend"><i></i>全部事故<span>／</span><i></i>有伤事故（起）</span>';
  return '<div class="map-controls">'+segment('data-map-mode',[['counts','事故数量'],['miles','分城市运营里程']],mapMode)+caption+'</div>';
 }
+function teslaRateReport(){
+ const period=brands.tesla;
+ const {km,counts,distances}=teslaEventSummary(period,cohorts.tesla);
+ const rows=metrics.map((label,i)=>[
+   label,counts[i]===null?'暂无':number(counts[i]),
+   distances[i]===null?'暂无':counts[i]===0?'不适用':number(distances[i])
+ ]);
+ return '<article class="panel tesla-rate-report"><div class="panel-head"><div><h2>平均多少公里发生一起事故</h2><p>'
+   +period.period+' · 六城无车载安全员里程 '+number(Math.round(km))+' 公里</p></div></div>'
+   +table(['事故指标','事故数（起）','平均行驶里程（公里/起）'],rows)
+   +'<p class="caption">按 Tesla 官网同期事件清单统计。有伤事故含二次碰撞，仅计首次接触为 0 起。</p></article>';
+}
 function reportRateCards(){
- const isTesla=brand==='tesla';
- const row=series.find(r=>r.brand===brand&&r.scope===(isTesla?'含二次碰撞':'全部口径'));
- const priorVersion=isTesla?null:report.history.all.at(-2);
- const priorDistances=isTesla?row.distances:priorVersion.slice(2);
- const priorLabel=isTesla?'10 月 Word 表 0':'上一版';
- const current=isTesla?teslaReportDistances(brands.tesla,cohorts.tesla):row.distances;
- const visibleMetrics=isTesla?[2,3]:[0,1,2,3];
- const cards=visibleMetrics.map(i=>{
-   const distance=current[i];
+ if(brand==='tesla')return teslaRateReport();
+ const current=series.find(r=>r.brand==='waymo'&&r.scope==='全部口径').distances;
+ const priorVersion=report.history.all.at(-2);
+ const cards=current.map((distance,i)=>{
    const value=distancePerCrash(distance);
    const main=value===null?(distance===0?'同期 0 起':'暂无'):number(value);
    const unit=value===null?'':'<span class="distance-unit">公里/起</span>';
-   let detail='';
-   if(distance===null)detail=isTesla?'':'原报告暂无责任估算';
-   else if(distance===0)detail='每起事故里程不适用';
-   const priorValue=distancePerCrash(priorDistances[i]);
+   const detail=distance===null?'原报告暂无责任估算':distance===0?'每起事故里程不适用':'';
+   const priorValue=distancePerCrash(priorVersion[i+2]);
    let change='';
    if(value!==null&&priorValue!==null){
      const delta=value-priorValue;
      const digits=delta!==0&&Math.abs(delta/priorValue)<0.0005?4:1;
-     change='<div class="kpi-change"><strong>'+percentChange(value,priorValue,digits)+'</strong><span>较'+priorLabel+'</span></div><small>'+priorLabel+' '+number(priorValue)+' 公里/起</small>';
+     change='<div class="kpi-change"><strong>'+percentChange(value,priorValue,digits)+'</strong><span>较上一版</span></div><small>上一版 '+number(priorValue)+' 公里/起</small>';
    }
    return '<div class="kpi"><div class="metric-label">'+icon(['reports','injury','shield','compare'][i])+metrics[i]+'</div><div class="metric-value'+(value===null?' unavailable':'')+'">'+main+'</div>'+unit+change+(detail?'<small>'+detail+'</small>':'')+'</div>';
  }).join('');
- const date=isTesla?'2026 年 10 月 18 日':'2026 年 6 月 30 日';
- const comparison=isTesla?'':'<p class="kpi-period-note">较 '+Number(priorVersion[0].slice(0,4))+' 年 '+Number(priorVersion[0].slice(5))+' 月版，增幅按每起事故行驶里程计算。</p>';
- return '<div class="rate-header"><h2>平均多少公里发生一起事故</h2><p>截至 '+date+' · '+(isTesla?'官网同期里程与事件清单':'原报告全部口径')+'</p></div><div class="kpis">'+cards+'</div>'+comparison;
+ const comparison='<p class="kpi-period-note">较 '+Number(priorVersion[0].slice(0,4))+' 年 '+Number(priorVersion[0].slice(5))+' 月版，增幅按每起事故行驶里程计算。</p>';
+ return '<div class="rate-header"><h2>平均多少公里发生一起事故</h2><p>截至 2026 年 6 月 30 日 · 原报告全部口径</p></div><div class="kpis">'+cards+'</div>'+comparison;
 }
 function comparisonChart(){
  const groups=metrics.map((name,index)=>{
@@ -243,10 +247,27 @@ function renderHistoryBlock(){
 const sectionNames={
  'waymo-benchmark':'人类驾驶基准','waymo-cities':'分城市安全表现','waymo-types':'致伤事故类型','waymo-history':'历史版本与环比','waymo-timeline':'运营事件时间线','tesla-miles':'行驶条件','tesla-benchmark':'人类驾驶基准与致伤案例'
 };
+function teslaDrivingConditions(){
+ const period=brands.tesla;
+ const total=period.miles*1.609344/10000;
+ const byCondition=report.teslaDrivingConditions.map(condition=>{
+   const share=condition.tenThousandKm/total*100;
+   const qualifier=condition.lowerBound?'至少':'约';
+   return [condition.label,qualifier+' '+number(condition.tenThousandKm,1)+' 万公里',qualifier+' '+number(share,1)+'%',share];
+ });
+ const byCity=period.cities.map(([,city,km,share])=>[city,number(km,1)+' 万公里',number(share,1)+'%',share]);
+ const breakdown=(title,rows)=>'<section class="mileage-breakdown"><h3>'+title+'</h3><ul>'
+   +rows.map(([label,km,percentage,share])=>'<li><div class="mileage-row"><strong>'+label+'</strong><span>'+km+'</span><b>'+percentage+'</b></div>'
+     +'<div class="mileage-track" aria-hidden="true"><i style="width:'+share+'%"></i></div></li>').join('')+'</ul></section>';
+ return '<section id="report-tesla-miles" class="panel tesla-conditions"><div class="panel-head"><div><h2>行驶条件</h2><p>'
+   +period.period+' · 总运营里程 '+number(total,1)+' 万公里，约 95% 在德州</p></div></div><div class="mileage-columns">'
+   +breakdown('按行驶条件',byCondition)+breakdown('按运营城市',byCity)+'</div>'
+   +'<p class="caption">占比按总运营里程计算。同一段行程可同时属于多种条件，雨天里程为下限。</p></section>';
+}
 function sourceSection(key, blocksOnly=false){
+ if(key==='tesla-miles')return teslaDrivingConditions();
  const section=original[key];
  const blocks=section.blocks.map(b=>{
-   if(key==='tesla-miles' && b.kind!=='figure')return '';
    if(b.kind==='figure'){
      if(key==='waymo-timeline')return timelineFigure();
      const src='data/'+b.src;
